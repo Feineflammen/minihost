@@ -1,0 +1,61 @@
+# Baut MiniHost.exe bei jedem Push auf main und veröffentlicht sie sofort als Release.
+# Keine manuelle Freigabe nötig. Fester Download-Link:
+# https://github.com/Feineflammen/minihost/releases/latest/download/MiniHost.exe
+name: Build und Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Lesbarkeit prüfen
+        run: python3 tools/zeilen-pruefen.py src
+
+      - name: MinGW-w64 installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64
+
+      - name: Kern unter Linux kompilieren
+        run: g++ -std=c++17 -Isrc -Ithird_party src/test.cpp -ldl -o integration
+
+      - name: Windows-EXE bauen
+        run: CXX=x86_64-w64-mingw32-g++-posix sh src/build.sh
+
+      - name: Version bestimmen
+        id: version
+        run: echo "nummer=$(tr -d '[:space:]' < VERSION).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Paket packen
+        run: |
+          mkdir paket
+          cp MiniHost.exe paket/
+          cp README.md paket/LIESMICH.md
+          cp third_party/pluginterfaces/LICENSE.txt paket/LIZENZ-VST3-Schnittstellen.txt
+          (cd paket && zip -r ../MiniHost-windows-x64.zip .)
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMMER: ${{ steps.version.outputs.nummer }}
+        run: |
+          gh release create "v$NUMMER" MiniHost.exe MiniHost-windows-x64.zip \
+            --target "$GITHUB_SHA" \
+            --title "MiniHost $NUMMER" \
+            --latest \
+            --notes "Automatisch gebaut aus ${GITHUB_SHA::7}. MiniHost.exe einfach starten, keine Installation nötig. Windows 10/11, 64 Bit."

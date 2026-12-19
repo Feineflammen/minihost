@@ -1,0 +1,6 @@
+MiniHost.exe
+*.o
+integration
+roundtrip.tmp
+paket/
+*.zip

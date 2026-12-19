@@ -46,6 +46,7 @@ jobs:
           mkdir paket
           cp MiniHost.exe paket/
           cp README.md paket/LIESMICH.md
+          cp LICENSE paket/LIZENZ-GPL3.txt
           cp third_party/pluginterfaces/LICENSE.txt paket/LIZENZ-VST3-Schnittstellen.txt
           (cd paket && zip -r ../MiniHost-windows-x64.zip .)
 

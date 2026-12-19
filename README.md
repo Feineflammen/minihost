@@ -59,6 +59,10 @@ Plugins dort fehlen.
 | `src/test.cpp` | Test des plattformübergreifenden Kerns ohne Hardware |
 | `third_party/pluginterfaces/` | VST3-Schnittstellen von Steinberg ([Quelle](https://github.com/steinbergmedia/vst3_pluginterfaces)), MIT-Lizenz |
 
-## Hinweis
+## Lizenz
+
+MiniHost ist freie Software unter der [GNU General Public License, Version 3](LICENSE).
+Die VST3-Schnittstellen in `third_party/pluginterfaces/` stehen unter der MIT-Lizenz von Steinberg.
+VST ist eine Marke der Steinberg Media Technologies GmbH; MiniHost ist kein Produkt von Steinberg.
 
 Hobbyprojekt, mit KI entstanden. Benutzung auf eigene Gefahr.
